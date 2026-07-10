@@ -1,0 +1,36 @@
+name: Tanbal
+options:
+  bundleIdPrefix: xyz.ndimensions
+  deploymentTarget:
+    iOS: "26.0"  # SpeechAnalyzer/SpeechTranscriber (on-device STT)
+packages:
+  # LiveKit's WebRTC build — same upstream API (LKRTC prefix) plus audio
+  # renderer taps we need to feed on-device transcription.
+  WebRTC:
+    url: https://github.com/livekit/webrtc-xcframework
+    exactVersion: 144.7559.10
+targets:
+  Tanbal:
+    type: application
+    platform: iOS
+    sources: [Tanbal]
+    dependencies:
+      - package: WebRTC
+        product: LiveKitWebRTC
+    info:
+      path: Tanbal/Info.plist
+      properties:
+        NSMicrophoneUsageDescription: "Your voice is streamed to the tanbal device speaker."
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.ndimensions.tanbal
+        DEVELOPMENT_TEAM: 8ZRMYP7G33
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.9"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

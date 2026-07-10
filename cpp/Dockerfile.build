@@ -1,0 +1,10 @@
+# arm64 Debian Bookworm builder — matches Raspberry Pi OS Bookworm (gstreamer 1.22),
+# runs natively on Apple Silicon so cross-building is fast and ABI-compatible.
+FROM debian:bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential cmake pkg-config git ca-certificates \
+    libgstreamer1.0-dev libgstreamer-plugins-bad1.0-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src

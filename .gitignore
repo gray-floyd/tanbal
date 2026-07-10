@@ -1,0 +1,38 @@
+# --- Secrets (never commit) ---
+ios/Tanbal/Secrets.generated.swift
+web/.env.local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# --- Node / web ---
+node_modules/
+.next/
+dist/
+
+# --- C/C++ build ---
+cpp/build/
+cpp/build-*/
+*.o
+*.a
+*.so
+
+# --- Xcode / Swift ---
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+
+# --- macOS ---
+.DS_Store
