@@ -20,8 +20,6 @@ and plays back whatever audio it receives. All of the intelligence
 | `tanbal-dev/`        | `tanbaldev` CLI — cross-build the server on the Mac and deploy the binary to the robot. Reuses `renadev.core` for fleet/ssh/remote-exec. |
 | `tanbal-commission/` | On-robot CLI that mints and stores the robot's stable `robot_id`.          |
 | `web/`               | Browser frontend (Next.js). Superseded by the iOS app.                     |
-| `fps_probe.py`       | Laptop-side WebRTC fps probe for testing the C++ server (needs `.venv`).    |
-| `camfps.py`, `mic_button_test.py` | On-robot diagnostics (raw camera fps; Whisplay mic/button check). |
 
 ## Server
 

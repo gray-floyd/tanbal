@@ -56,10 +56,8 @@ migration. Point the frontend at it via `NEXT_PUBLIC_PI_URL`.
 
 ## Verify
 
-```bash
-# from the laptop, same probe as the Python server
-.venv/bin/python fps_probe.py --url http://10.0.0.227:8081 --target 15 --window 20
-```
+Connect the iOS app (or a browser) and confirm a steady ~15fps on the video
+frame and two-way audio.
 
 ## Adding audio later (design note)
 
