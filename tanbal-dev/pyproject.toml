@@ -1,0 +1,24 @@
+[project]
+name = "tanbal-dev"
+version = "0.1.0"
+description = "Build tanbal on the Mac and deploy to the robot (reuses renadev.core)."
+requires-python = ">=3.10"
+# renadev.core (rena-dev) is installed editable alongside — not on PyPI:
+#   uv pip install -e ~/rena-dev -e .
+dependencies = ["typer>=0.9", "pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+tanbaldev = "tanbal_dev.cli:app"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tanbal_dev*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

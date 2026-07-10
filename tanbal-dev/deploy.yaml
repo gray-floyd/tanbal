@@ -1,0 +1,14 @@
+# tanbal-dev deploy spec — build on the Mac (cross-compile), ship the binary to the robot.
+# Paths are relative to the repo root (~/tanbal). WHICH robot lives in robots.yaml.
+
+remote_root: ~/tanbal                 # base dir on the robot
+
+build_command: bash cpp/cross-compile.sh   # runs on the Mac; produces the artifact
+
+artifact:
+  local:  cpp/build-docker/tanbal-cpp   # built by the cross-compile on the Mac
+  remote: cpp/tanbal-cpp                # lands here under remote_root on the robot
+
+# runs on the robot after the binary lands ("" to skip). Personal robot: sudo
+# password inline, same as the original cpp/build-cross.sh.
+restart_command: "echo tanbal | sudo -S systemctl restart tanbal-cpp"

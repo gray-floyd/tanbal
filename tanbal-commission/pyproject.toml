@@ -1,0 +1,22 @@
+[project]
+name = "tanbal-commission"
+version = "0.1.0"
+description = "Per-robot commissioning for tanbal (assigns a stable robot_id)."
+requires-python = ">=3.9"
+dependencies = []  # stdlib only — installs cleanly on a constrained Pi
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+tanbal-commission = "tanbal_commission.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tanbal_commission*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

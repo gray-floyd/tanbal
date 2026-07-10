@@ -1,0 +1,6 @@
+# tanbal fleet. robot_id from `tanbal-commission register` (~/.tanbal/device.json on the robot).
+robots:
+  01KX4WF5KPWD73H9BBTAH27HYK:
+    user: tanbal
+    local:  { host: 10.0.0.227,     port: 22 }     # LAN (tried first)
+    remote: { host: 6.tcp.ngrok.io, port: 15944 }  # ngrok
