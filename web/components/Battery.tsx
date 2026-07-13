@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react'
 
-const PI_URL = process.env.NEXT_PUBLIC_PI_URL ?? 'http://10.0.0.227:8080'
-
 export default function Battery() {
   const [pct, setPct] = useState<number | null>(null)
   const [charging, setCharging] = useState(false)
@@ -12,7 +10,7 @@ export default function Battery() {
     let alive = true
     const poll = async () => {
       try {
-        const r = await fetch(`${PI_URL}/battery`)
+        const r = await fetch('/api/battery')
         if (!r.ok) throw new Error()
         const j = await r.json()
         if (alive) {

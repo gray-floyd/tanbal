@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd web && PATH=\"$HOME/.nvm/versions/node/v22.11.0/bin:$PATH\" npm run dev"],
+      "port": 3000,
+      "autoPort": false
+    }
+  ]
+}
