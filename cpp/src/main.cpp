@@ -131,10 +131,20 @@ int main(int argc, char** argv) {
         }).detach();
     });
 
-    // Accepted for frontend compatibility (camera/device_mic/device_speaker
-    // toggles). Not yet wired to the pipeline — the client mutes locally.
-    srv.Post("/control", [](const httplib::Request& req, httplib::Response& res) {
+    // device_mic  -> stream the doll's mic to the client (or send silence)
+    // device_speaker -> play received audio on the doll (or stay silent)
+    // camera is accepted for compatibility but not wired (no camera toggle in UI).
+    srv.Post("/control", [&](const httplib::Request& req, httplib::Response& res) {
         g_print("[control] %s\n", req.body.c_str());
+        try {
+            auto body = json::parse(req.body);
+            if (body.contains("device_mic"))
+                pipeline.setDeviceMic(body.at("device_mic").get<bool>());
+            if (body.contains("device_speaker"))
+                pipeline.setDeviceSpeaker(body.at("device_speaker").get<bool>());
+        } catch (const std::exception& e) {
+            g_printerr("[control] parse error: %s\n", e.what());
+        }
         res.set_content(R"({"ok":true})", "application/json");
     });
 

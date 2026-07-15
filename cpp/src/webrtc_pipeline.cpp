@@ -124,6 +124,7 @@ std::string WebRTCPipeline::audioBranchDesc(const OfferPlan& plan) const {
        << " ! queue max-size-time=200000000 leaky=downstream "
        << "! audioconvert ! audioresample "
        << "! audio/x-raw,rate=48000,channels=1 "
+       << "! volume name=micvol "  // muted when the doll mic is toggled off
        << "! opusenc bitrate=32000 inband-fec=true "
        << "! rtpopuspay pt=" << plan.opus_pt
        << " ! queue max-size-buffers=0 max-size-bytes=0 max-size-time=200000000";
@@ -270,6 +271,7 @@ void WebRTCPipeline::onIncomingPad(GstElement* webrtc, GstPad* pad, gpointer use
 
     std::string desc =
         is_audio ? ("queue ! rtpopusdepay ! opusdec plc=true ! audioconvert ! audioresample "
+                    "! volume name=spkvol "  // muted when the doll speaker is toggled off
                     "! alsasink device=" + self->cfg_.alsa_device + " sync=false")
                  : std::string("queue ! fakesink sync=false");
     g_print("[webrtc] incoming stream on %s -> %s\n", GST_PAD_NAME(pad),
@@ -285,6 +287,11 @@ void WebRTCPipeline::onIncomingPad(GstElement* webrtc, GstPad* pad, gpointer use
     }
     gst_bin_add(GST_BIN(pipeline), sinkbin);
     gst_element_sync_state_with_parent(sinkbin);
+    // Honor the current doll-speaker toggle on the freshly-created branch.
+    if (GstElement* v = gst_bin_get_by_name(GST_BIN(sinkbin), "spkvol")) {
+        g_object_set(v, "mute", self->speaker_on_.load() ? FALSE : TRUE, nullptr);
+        gst_object_unref(v);
+    }
     GstPad* sinkpad = gst_element_get_static_pad(sinkbin, "sink");
     if (gst_pad_link(pad, sinkpad) != GST_PAD_LINK_OK)
         g_printerr("failed to link incoming pad %s\n", GST_PAD_NAME(pad));
@@ -376,7 +383,32 @@ bool WebRTCPipeline::buildPipeline(const OfferPlan& plan) {
         teardown();
         return false;
     }
+    applyAudioMute();  // carry mic/speaker toggle state onto the new pipeline
     return true;
+}
+
+void WebRTCPipeline::applyAudioMute() {  // caller holds mutex_
+    if (!pipeline_) return;
+    if (GstElement* v = gst_bin_get_by_name(GST_BIN(pipeline_), "micvol")) {
+        g_object_set(v, "mute", mic_on_.load() ? FALSE : TRUE, nullptr);
+        gst_object_unref(v);
+    }
+    if (GstElement* v = gst_bin_get_by_name(GST_BIN(pipeline_), "spkvol")) {
+        g_object_set(v, "mute", speaker_on_.load() ? FALSE : TRUE, nullptr);
+        gst_object_unref(v);
+    }
+}
+
+void WebRTCPipeline::setDeviceMic(bool on) {
+    mic_on_ = on;
+    std::lock_guard<std::mutex> lock(mutex_);
+    applyAudioMute();
+}
+
+void WebRTCPipeline::setDeviceSpeaker(bool on) {
+    speaker_on_ = on;
+    std::lock_guard<std::mutex> lock(mutex_);
+    applyAudioMute();
 }
 
 void WebRTCPipeline::teardown() {

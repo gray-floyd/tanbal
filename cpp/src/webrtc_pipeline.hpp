@@ -38,6 +38,12 @@ public:
     // Thread-safe. Returns "" on failure.
     std::string handleOffer(const std::string& offer_sdp);
 
+    // Toggle the doll's own hardware by muting the matching volume element:
+    // mic = capture->client (micvol), speaker = client->playback (spkvol).
+    // State persists across the per-offer pipeline rebuild. Thread-safe.
+    void setDeviceMic(bool on);
+    void setDeviceSpeaker(bool on);
+
 private:
     // What the remote offer asks for, per m-line. webrtcbin does NOT adapt the
     // streams we feed it: the RTP caps on each sink pad must intersect the
@@ -86,6 +92,8 @@ private:
     std::string videoBranchDesc(const OfferPlan& plan) const;
     std::string audioBranchDesc(const OfferPlan& plan) const;
 
+    void applyAudioMute();  // apply mic_on_/speaker_on_ to live elements; caller holds mutex_
+
     static void onIncomingPad(GstElement* webrtc, GstPad* pad, gpointer user_data);
 
     Config cfg_;
@@ -95,5 +103,7 @@ private:
     guint bus_watch_id_ = 0;
     std::atomic<uint64_t> generation_{0};  // bumped per buildPipeline
     std::vector<std::string> sink_pads_;  // requested sink pad names
+    std::atomic<bool> mic_on_{false};      // doll mic streamed to client (default OFF)
+    std::atomic<bool> speaker_on_{false};  // doll plays received audio (default OFF)
     std::mutex mutex_;
 };
