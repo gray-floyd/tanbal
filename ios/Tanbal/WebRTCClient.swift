@@ -193,25 +193,27 @@ final class WebRTCClient: NSObject, ObservableObject {
 
     // MARK: controls
 
-    /// True while the user has muted playback with the speaker toggle —
-    /// remembered so teleop's temporary mute doesn't override their choice.
-    private var speakerWanted = false  // off by default; transcript is enough
+    /// PHONE side: whether you hear the doll on the phone (Listen). Off by
+    /// default — the transcript is enough. Kept so teleop's temporary mute
+    /// doesn't override the user's choice.
+    private var listenWanted = false
 
     private var ttsActive = false
 
-    func setMicEnabled(_ on: Bool) {
+    func setMicEnabled(_ on: Bool) {  // teleop: phone mic -> doll speaker
         teleopActive = on
         if on { AudioInjector.shared.stop() }  // barge-in: human takes the doll's mouth
         applyUpstream()
         applyRemotePlayback()
-        sendControl(["device_speaker": on])
+        // The doll's speaker is its own toggle now (see setDeviceSpeaker); teleop
+        // no longer forces it — if you muted the doll, teleop stays muted there.
     }
 
     /// Playback-only mute via source volume: disabling the track would also
     /// starve the transcription renderer. Muted while teleoping (the doll mic
-    /// carries your own voice back — echo) or when the speaker toggle is off.
+    /// carries your own voice back — echo) or when Listen is off.
     private func applyRemotePlayback() {
-        remoteAudioTrack?.source.volume = (speakerWanted && !teleopActive) ? 1.0 : 0.0
+        remoteAudioTrack?.source.volume = (listenWanted && !teleopActive) ? 1.0 : 0.0
     }
 
     /// Called by the agent around TTS playback.
@@ -228,15 +230,15 @@ final class WebRTCClient: NSObject, ObservableObject {
         Self.factory.audioDeviceModule.setMicrophoneMuted(!teleopActive)
     }
 
-    func setSpeakerEnabled(_ on: Bool) {
-        speakerWanted = on
+    /// PHONE side: hear the doll on the phone (playback only — no device control).
+    func setListenEnabled(_ on: Bool) {
+        listenWanted = on
         applyRemotePlayback()
-        sendControl(["device_mic": on])
     }
 
-    func setCameraEnabled(_ on: Bool) {
-        sendControl(["camera": on])
-    }
+    /// ROBOT side: the doll's own hardware (server mutes the matching branch).
+    func setDeviceMic(_ on: Bool) { sendControl(["device_mic": on]) }
+    func setDeviceSpeaker(_ on: Bool) { sendControl(["device_speaker": on]) }
 
     private func sendControl(_ payload: [String: Any]) {
         var req = Config.request("control")
