@@ -34,33 +34,38 @@ export default function VideoFeed({ stream, fps, onFpsUpdate, status, cameraOn }
     video.srcObject = stream
   }, [stream])
 
-  // Count actual video frames by watching currentTime changes
+  // Count PRESENTED video frames. requestVideoFrameCallback fires once per
+  // decoded frame (true ~15fps). The old approach watched video.currentTime on
+  // every requestAnimationFrame, but currentTime is a continuous playback clock
+  // that advances every rAF — so it reported the display refresh (~60Hz), not
+  // the video's frame rate.
   useEffect(() => {
-    const video = videoRef.current
+    const video = videoRef.current as (HTMLVideoElement & {
+      requestVideoFrameCallback?: (cb: () => void) => number
+      cancelVideoFrameCallback?: (h: number) => void
+    }) | null
     if (!video || status !== 'connected' || !cameraOn) return
+    if (!video.requestVideoFrameCallback) { onFpsUpdate(0); return }
 
     let frames = 0
-    let lastVideoTime = -1
     let lastTick = performance.now()
-    let rafId: number
+    let handle = 0
+    let cancelled = false
 
-    const tick = () => {
-      if (video.currentTime !== lastVideoTime) {
-        frames++
-        lastVideoTime = video.currentTime
-      }
+    const onFrame = () => {
+      if (cancelled) return
+      frames++
       const now = performance.now()
       if (now - lastTick >= 1000) {
         onFpsUpdate(Math.round((frames / (now - lastTick)) * 1000))
         frames = 0
         lastTick = now
       }
-      rafId = requestAnimationFrame(tick)
+      handle = video.requestVideoFrameCallback!(onFrame)
     }
-
-    rafId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafId)
-  }, [status, onFpsUpdate])
+    handle = video.requestVideoFrameCallback(onFrame)
+    return () => { cancelled = true; video.cancelVideoFrameCallback?.(handle) }
+  }, [status, onFpsUpdate, cameraOn])
 
   return (
     <div className="w-full flex flex-col gap-1.5">
